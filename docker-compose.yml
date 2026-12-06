@@ -96,6 +96,52 @@ services:
     #           count: all
     #           capabilities: [gpu]
 
+  # Creates the litellm database if it is missing. Runs on every `up`, so it also
+  # works on a Postgres volume created before CC-22 (the init script runs only once).
+  litellm-db-init:
+    image: ${POSTGRES_IMAGE:-pgvector/pgvector:pg17}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PGHOST: postgres
+      PGUSER: ${POSTGRES_USER:-cc}
+      PGPASSWORD: ${POSTGRES_PASSWORD:-cc_local_dev}
+      PGDATABASE: ${POSTGRES_DB:-command_center}
+      LITELLM_DB: ${LITELLM_DB:-litellm}
+    entrypoint: ["/bin/sh", "/init/create-litellm-db.sh"]
+    volumes:
+      - ./infra/litellm/create-litellm-db.sh:/init/create-litellm-db.sh:ro
+    restart: "no"
+
+  # LiteLLM gateway (CC-22): the single door for every model call.
+  litellm:
+    image: ${LITELLM_IMAGE:-ghcr.io/berriai/litellm-database:main-stable}
+    restart: unless-stopped
+    depends_on:
+      litellm-db-init:
+        condition: service_completed_successfully
+      ollama:
+        condition: service_healthy
+    command: ["--config", "/app/config.yaml", "--port", "4000"]
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-cc}:${POSTGRES_PASSWORD:-cc_local_dev}@postgres:5432/${LITELLM_DB:-litellm}
+      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:-sk-cc-local-dev}
+      AWS_BEARER_TOKEN_BEDROCK: ${AWS_BEARER_TOKEN_BEDROCK:-}
+      AWS_REGION: ${AWS_REGION:-us-east-1}
+      STORE_MODEL_IN_DB: "False"
+    ports:
+      - "127.0.0.1:${LITELLM_PORT:-4000}:4000"
+    volumes:
+      - ./infra/litellm/config.yaml:/app/config.yaml:ro
+    healthcheck:
+      # The image has Python but no curl.
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:4000/health/liveliness')"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 40s
+
 volumes:
   postgres_data:
   redis_data:
