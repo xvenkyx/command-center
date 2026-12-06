@@ -27,3 +27,16 @@ docker compose ps      # all four services should show (healthy)
 Postgres holds two databases: `command_center` (with the `vector` extension) and `n8n`. The init script in `infra/postgres/init` runs only on the first start with an empty volume; to rerun it, `docker compose down -v` (this deletes all local data).
 
 Pull a model into Ollama with `docker compose exec ollama ollama pull llama3.2`.
+
+## Develop
+
+Needs [uv](https://docs.astral.sh/uv/) and Python 3.13.
+
+```bash
+uv sync                    # create .venv and install dev tools
+uv run ruff check .        # lint
+uv run ruff format .       # format
+uv run pytest              # unit tests
+```
+
+CI (`.github/workflows/ci.yml`) runs the same lint, format check and tests on every pull request. Merges to `main` need it to pass.
