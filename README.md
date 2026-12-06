@@ -14,19 +14,38 @@ Needs Docker Desktop (or Docker Engine with the Compose plugin).
 ```bash
 cp .env.example .env   # optional: defaults work without it
 docker compose up -d
-docker compose ps      # all four services should show (healthy)
+docker compose ps      # all five services should show (healthy)
 ```
 
-| Service  | Image                     | Local address            |
-| -------- | ------------------------- | ------------------------ |
-| Postgres | `pgvector/pgvector:pg17`  | `localhost:5432`         |
-| Redis    | `redis:7-alpine`          | `localhost:6379`         |
-| n8n      | `n8nio/n8n`               | http://localhost:5678    |
-| Ollama   | `ollama/ollama`           | http://localhost:11434   |
+| Service  | Image                                  | Local address            |
+| -------- | -------------------------------------- | ------------------------ |
+| Postgres | `pgvector/pgvector:pg17`               | `localhost:5432`         |
+| Redis    | `redis:7-alpine`                       | `localhost:6379`         |
+| n8n      | `n8nio/n8n`                            | http://localhost:5678    |
+| Ollama   | `ollama/ollama`                        | http://localhost:11434   |
+| LiteLLM  | `ghcr.io/berriai/litellm-database`     | http://localhost:4000    |
 
-Postgres holds two databases: `command_center` (with the `vector` extension) and `n8n`. The init script in `infra/postgres/init` runs only on the first start with an empty volume; to rerun it, `docker compose down -v` (this deletes all local data).
+Postgres holds three databases: `command_center` (with the `vector` extension), `n8n` and `litellm`. The init script in `infra/postgres/init` runs only on the first start with an empty volume; to rerun it, `docker compose down -v` (this deletes all local data). The `litellm` database is created by the `litellm-db-init` step on every start, so it also appears on older volumes.
 
 Pull a model into Ollama with `docker compose exec ollama ollama pull llama3.2`.
+
+### Model gateway
+
+Every model call goes through LiteLLM on port 4000, never straight to a provider. The gateway holds the provider keys, tracks spend and enforces the budget. Config: [infra/litellm/config.yaml](infra/litellm/config.yaml).
+
+| Alias           | Model                         |
+| --------------- | ----------------------------- |
+| `claude-opus`   | Claude Opus 5.5 (app default) |
+| `claude-sonnet` | Claude Sonnet 5.5             |
+| `claude-haiku`  | Claude Haiku 5.5              |
+| `local`         | `llama3.2` on Ollama (free)   |
+
+- Claude models need `ANTHROPIC_API_KEY` in `.env`, then `docker compose up -d litellm`.
+- Budget: `max_budget` in the config, in USD, reset at the start of each month. Over budget, every call returns `budget_exceeded`. Keep it a literal number (a test guards this).
+- Try it: `uv run python -m command_center.llm "Say hi" --model claude-haiku`
+- Spend so far: `curl -H "Authorization: Bearer sk-cc-local-dev" "http://localhost:4000/user/info?user_id=litellm-proxy-budget"`
+
+App code calls models through `command_center.llm` (the Anthropic SDK pointed at the gateway).
 
 ## Develop
 

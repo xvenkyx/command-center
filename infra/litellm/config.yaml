@@ -1,0 +1,46 @@
+# LiteLLM gateway (CC-22). Every model call from the app goes through here.
+# Apps ask for an alias (model_name), LiteLLM maps it to a provider model.
+# Costs are set explicitly so spend tracking and the budget work even if
+# LiteLLM's built-in price list does not know a model yet. Prices: USD per token.
+
+model_list:
+  - model_name: claude-opus            # default for real work
+    litellm_params:
+      model: anthropic/claude-opus-5-5
+      api_key: os.environ/ANTHROPIC_API_KEY
+      input_cost_per_token: 0.000004   # $4 / 1M
+      output_cost_per_token: 0.00002   # $20 / 1M
+
+  - model_name: claude-sonnet
+    litellm_params:
+      model: anthropic/claude-sonnet-5-5
+      api_key: os.environ/ANTHROPIC_API_KEY
+      input_cost_per_token: 0.000002   # $2 / 1M
+      output_cost_per_token: 0.00001   # $10 / 1M
+
+  - model_name: claude-haiku           # cheap: routing, classification
+    litellm_params:
+      model: anthropic/claude-haiku-5-5
+      api_key: os.environ/ANTHROPIC_API_KEY
+      input_cost_per_token: 0.0000001  # $0.10 / 1M (prompts up to 100K tokens)
+      output_cost_per_token: 0.0000005 # $0.50 / 1M
+
+  - model_name: local                  # free, runs in the ollama container
+    litellm_params:
+      model: ollama_chat/llama3.2
+      api_base: http://ollama:11434
+      input_cost_per_token: 0
+      output_cost_per_token: 0
+
+litellm_settings:
+  # Proxy-wide spend cap in USD. Once spend goes over it, every call is rejected
+  # until the period resets (LiteLLM aligns it to the start of each month).
+  # Keep this a literal number: `os.environ/...` is not resolved here, LiteLLM gets
+  # a string and silently skips the check. tests/test_gateway_config.py guards this.
+  max_budget: 20
+  budget_duration: 30d
+  drop_params: true
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
+  database_url: os.environ/DATABASE_URL
