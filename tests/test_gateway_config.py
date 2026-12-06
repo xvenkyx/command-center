@@ -33,3 +33,14 @@ def test_app_aliases_exist_in_gateway():
 
     names = {model["model_name"] for model in load_config()["model_list"]}
     assert set(MODELS) <= names
+
+
+def test_default_model_is_cheapest_claude():
+    from command_center.llm import DEFAULT_MODEL
+
+    def price(model):
+        params = model["litellm_params"]
+        return params["input_cost_per_token"] + params["output_cost_per_token"]
+
+    claude = [m for m in load_config()["model_list"] if m["model_name"].startswith("claude-")]
+    assert DEFAULT_MODEL == min(claude, key=price)["model_name"]

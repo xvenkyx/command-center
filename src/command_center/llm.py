@@ -5,7 +5,7 @@ pointed at it. The gateway holds the provider keys, enforces the budget and pick
 the real model behind each alias (see infra/litellm/config.yaml).
 
 Usage:
-    python -m command_center.llm "Say hi"                 # claude-opus
+    python -m command_center.llm "Say hi"                 # claude-haiku (default)
     python -m command_center.llm "Say hi" --model local   # Ollama, free
 """
 
@@ -19,7 +19,7 @@ import anthropic
 
 DEFAULT_BASE_URL = "http://localhost:4000"
 DEFAULT_GATEWAY_KEY = "sk-cc-local-dev"
-DEFAULT_MODEL = "claude-opus"
+DEFAULT_MODEL = "claude-haiku"
 MODELS = ("claude-opus", "claude-sonnet", "claude-haiku", "local")
 
 

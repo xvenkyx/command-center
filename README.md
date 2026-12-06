@@ -33,16 +33,16 @@ Pull a model into Ollama with `docker compose exec ollama ollama pull llama3.2`.
 
 Every model call goes through LiteLLM on port 4000, never straight to a provider. The gateway holds the provider keys, tracks spend and enforces the budget. Config: [infra/litellm/config.yaml](infra/litellm/config.yaml).
 
-| Alias           | Model                         |
-| --------------- | ----------------------------- |
-| `claude-opus`   | Claude Opus 5.5 (app default) |
-| `claude-sonnet` | Claude Sonnet 5.5             |
-| `claude-haiku`  | Claude Haiku 5.5              |
-| `local`         | `llama3.2` on Ollama (free)   |
+| Alias           | Model                                    |
+| --------------- | ---------------------------------------- |
+| `claude-haiku`  | Claude Haiku 5.5 (app default, cheapest) |
+| `claude-sonnet` | Claude Sonnet 5.5                        |
+| `claude-opus`   | Claude Opus 5.5                          |
+| `local`         | `llama3.2` on Ollama (free)              |
 
 - Claude models need `ANTHROPIC_API_KEY` in `.env`, then `docker compose up -d litellm`.
 - Budget: `max_budget` in the config, in USD, reset at the start of each month. Over budget, every call returns `budget_exceeded`. Keep it a literal number (a test guards this).
-- Try it: `uv run python -m command_center.llm "Say hi" --model claude-haiku`
+- Try it: `uv run python -m command_center.llm "Say hi"` (add `--model claude-opus` for a bigger model)
 - Spend so far: `curl -H "Authorization: Bearer sk-cc-local-dev" "http://localhost:4000/user/info?user_id=litellm-proxy-budget"`
 
 App code calls models through `command_center.llm` (the Anthropic SDK pointed at the gateway).
