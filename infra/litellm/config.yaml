@@ -27,11 +27,13 @@ model_list:
 
   - model_name: claude-haiku           # app default: cheapest Claude
     litellm_params:
-      model: bedrock/global.anthropic.claude-haiku-5-5
+      # Temporarily Haiku 4.5: AWS has not enabled the 5.5 models on our account yet.
+      # Switch back to global.anthropic.claude-haiku-5-5 ($0.10 / $0.50) once it has.
+      model: bedrock/global.anthropic.claude-haiku-4-5-20251001-v1:0
       api_key: os.environ/AWS_BEARER_TOKEN_BEDROCK
       aws_region_name: os.environ/AWS_REGION
-      input_cost_per_token: 0.0000001  # $0.10 / 1M (prompts up to 100K tokens)
-      output_cost_per_token: 0.0000005 # $0.50 / 1M
+      input_cost_per_token: 0.000001   # $1 / 1M
+      output_cost_per_token: 0.000005  # $5 / 1M
 
   - model_name: local                  # free, runs in the ollama container
     litellm_params:

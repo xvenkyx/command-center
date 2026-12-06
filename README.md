@@ -35,12 +35,12 @@ Every model call goes through LiteLLM on port 4000, never straight to a provider
 
 | Alias           | Model                                               |
 | --------------- | --------------------------------------------------- |
-| `claude-haiku`  | Claude Haiku 5.5 on Bedrock (app default, cheapest) |
+| `claude-haiku`  | Claude Haiku 4.5 on Bedrock (app default, cheapest) |
 | `claude-sonnet` | Claude Sonnet 5.5 on Bedrock                        |
 | `claude-opus`   | Claude Opus 5.5 on Bedrock                          |
 | `local`         | `llama3.2` on Ollama (free)                         |
 
-- Claude models run on Amazon Bedrock. Put a Bedrock API key in `.env` as `AWS_BEARER_TOKEN_BEDROCK` (and `AWS_REGION`, default `us-east-1`), turn on access to the Anthropic models in the Bedrock console, then `docker compose up -d litellm`. Model costs in the config are Anthropic list prices, an estimate of Bedrock's.
+- Claude models run on Amazon Bedrock. Put a Bedrock API key in `.env` as `AWS_BEARER_TOKEN_BEDROCK` (and `AWS_REGION`, default `us-east-1`), turn on access to the Anthropic models in the Bedrock console, then `docker compose up -d litellm`. Model costs in the config are Anthropic list prices, an estimate of Bedrock's. `claude-haiku` runs Haiku 4.5 for now, because AWS has not enabled the 5.5 models on our account yet; Sonnet and Opus 5.5 fail until it does.
 - Budget: `max_budget` in the config, in USD, reset at the start of each month. Over budget, every call returns `budget_exceeded`. Keep it a literal number (a test guards this).
 - Try it: `uv run python -m command_center.llm "Say hi"` (add `--model claude-opus` for a bigger model)
 - Spend so far: `curl -H "Authorization: Bearer sk-cc-local-dev" "http://localhost:4000/user/info?user_id=litellm-proxy-budget"`
