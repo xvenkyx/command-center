@@ -35,6 +35,18 @@ def test_app_aliases_exist_in_gateway():
     assert set(MODELS) <= names
 
 
+def test_claude_models_use_bedrock_inference_profiles():
+    # Bedrock rejects a bare model ID with a 400; it needs a global./us./eu. prefix.
+    for model in load_config()["model_list"]:
+        if not model["model_name"].startswith("claude-"):
+            continue
+        params = model["litellm_params"]
+        provider, _, model_id = params["model"].partition("/")
+        assert provider == "bedrock", model["model_name"]
+        assert model_id.split(".")[0] in {"global", "us", "eu", "jp", "au"}, model["model_name"]
+        assert params["api_key"] == "os.environ/AWS_BEARER_TOKEN_BEDROCK"
+
+
 def test_default_model_is_cheapest_claude():
     from command_center.llm import DEFAULT_MODEL
 

@@ -2,26 +2,34 @@
 # Apps ask for an alias (model_name), LiteLLM maps it to a provider model.
 # Costs are set explicitly so spend tracking and the budget work even if
 # LiteLLM's built-in price list does not know a model yet. Prices: USD per token.
+#
+# Claude runs on Amazon Bedrock, authenticated with a Bedrock API key
+# (AWS_BEARER_TOKEN_BEDROCK). The global. prefix is Bedrock's global endpoint (no
+# regional premium); the bare model ID returns a 400. Costs below are Anthropic
+# list prices, used as an estimate of Bedrock's.
 
 model_list:
   - model_name: claude-opus
     litellm_params:
-      model: anthropic/claude-opus-5-5
-      api_key: os.environ/ANTHROPIC_API_KEY
+      model: bedrock/global.anthropic.claude-opus-5-5
+      api_key: os.environ/AWS_BEARER_TOKEN_BEDROCK
+      aws_region_name: os.environ/AWS_REGION
       input_cost_per_token: 0.000004   # $4 / 1M
       output_cost_per_token: 0.00002   # $20 / 1M
 
   - model_name: claude-sonnet
     litellm_params:
-      model: anthropic/claude-sonnet-5-5
-      api_key: os.environ/ANTHROPIC_API_KEY
+      model: bedrock/global.anthropic.claude-sonnet-5-5
+      api_key: os.environ/AWS_BEARER_TOKEN_BEDROCK
+      aws_region_name: os.environ/AWS_REGION
       input_cost_per_token: 0.000002   # $2 / 1M
       output_cost_per_token: 0.00001   # $10 / 1M
 
   - model_name: claude-haiku           # app default: cheapest Claude
     litellm_params:
-      model: anthropic/claude-haiku-5-5
-      api_key: os.environ/ANTHROPIC_API_KEY
+      model: bedrock/global.anthropic.claude-haiku-5-5
+      api_key: os.environ/AWS_BEARER_TOKEN_BEDROCK
+      aws_region_name: os.environ/AWS_REGION
       input_cost_per_token: 0.0000001  # $0.10 / 1M (prompts up to 100K tokens)
       output_cost_per_token: 0.0000005 # $0.50 / 1M
 

@@ -127,7 +127,8 @@ services:
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-cc}:${POSTGRES_PASSWORD:-cc_local_dev}@postgres:5432/${LITELLM_DB:-litellm}
       LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:-sk-cc-local-dev}
-      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      AWS_BEARER_TOKEN_BEDROCK: ${AWS_BEARER_TOKEN_BEDROCK:-}
+      AWS_REGION: ${AWS_REGION:-us-east-1}
       STORE_MODEL_IN_DB: "False"
     ports:
       - "127.0.0.1:${LITELLM_PORT:-4000}:4000"
